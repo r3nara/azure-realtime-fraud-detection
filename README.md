@@ -38,26 +38,34 @@ An end-to-end data engineering portfolio project demonstrating real-time financi
 - [13. Design and Engineering Principles](#13-design-and-engineering-principles)
 - [14. Disclaimer](#14-disclaimer)
 
+
 ## Solution at a Glance
 
 ```mermaid
 flowchart TD
-    A[Python Transaction Generator] --> B[Azure Event Hubs]
-    B --> C[Python Fraud Detection]
-    B --> D[Raw Archival - ADLS Gen2]
-    C --> E[Processed Data - ADLS Gen2]
-    E --> F[PySpark Processing]
-    D --> F
-    F --> G[Delta Lake - Bronze / Silver / Gold]
-    G --> H[Gold Analytics]
-    H --> I[Power BI Dashboards]
-    H --> J[Gold Data Access]
-    K[Project Documentation and Source Code] --> L[Hybrid RAG Retrieval]
-    J --> M[Question Router]
+    A["Python Transaction Generator"] --> B["Azure Event Hubs"]
+    B --> C["Python Fraud Detection"]
+    B --> D["Raw Archival - ADLS Gen2"]
+    C --> E["Processed Data - ADLS Gen2"]
+    D --> F["PySpark Processing"]
+    E --> F
+    F --> G["Delta Lake - Bronze / Silver / Gold"]
+    G --> H["Gold Analytics"]
+    H --> I["Power BI Dashboards"]
+    H --> J["Gold Data Access"]
+    K["Project Documentation and Source Code"] --> L["Hybrid RAG Retrieval"]
+    J --> M["Question Router"]
     L --> M
-    M --> N[Qwen 2.5 3B - Ollama]
-    N --> O[Streamlit AI Assistant]
+    M --> N["Qwen 2.5 3B - Ollama"]
+    N --> O["Streamlit AI Assistant"]
+```
+
+This is a high-level view of the data platform and its AI analytics assistant.
+
+---
+
 ## 1. Project Overview
+
 
 This project simulates a banking transaction environment and builds an event-driven data platform to identify potentially suspicious transactions in near real time.
 
