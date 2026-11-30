@@ -1,9 +1,62 @@
 # Intelligent Real-Time Fraud Detection Platform with AI-Powered Analytics Assistant
 
 **Real-time fraud detection, streaming analytics, and Retrieval-Augmented Generation (RAG) for intelligent fraud investigation.**
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/Microsoft_Azure-0089D6?logo=microsoftazure&logoColor=white" />
+  <img src="https://img.shields.io/badge/Event_Hubs-0078D4?logo=microsoftazure&logoColor=white" />
+  <img src="https://img.shields.io/badge/PySpark-E25A1C?logo=apachespark&logoColor=white" />
+  <img src="https://img.shields.io/badge/Delta_Lake-003366?logo=databricks&logoColor=white" />
+  <img src="https://img.shields.io/badge/Power_BI-F2C811?logo=powerbi&logoColor=black" />
+  <img src="https://img.shields.io/badge/RAG-6C5CE7?style=flat" />
+  <img src="https://img.shields.io/badge/FAISS-Vector_Search-00A98F" />
+  <img src="https://img.shields.io/badge/Ollama-Local_LLM-black" />
+  <img src="https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white" />
+</p>
 
 An end-to-end data engineering portfolio project demonstrating real-time financial transaction ingestion, event-driven processing, fraud detection, distributed analytics, and business intelligence using Microsoft Azure and modern data engineering technologies.
 
+## Table of Contents
+
+- [1. Project Overview](#1-project-overview)
+- [2. Architecture](#2-architecture)
+- [3. Technology Stack](#3-technology-stack)
+- [4. Implemented Capabilities](#4-implemented-capabilities)
+  - [4.1 Real-time transaction ingestion](#41-real-time-transaction-ingestion)
+  - [4.2 Fraud detection](#42-fraud-detection)
+  - [4.3 Raw archival](#43-raw-archival)
+  - [4.4 PySpark and data quality](#44-pyspark-and-data-quality)
+  - [4.5 Delta Lake and medallion architecture](#45-delta-lake-and-medallion-architecture)
+- [5. Gold Analytics Layer](#5-gold-analytics-layer)
+- [6. Power BI Analytics](#6-power-bi-analytics)
+- [7. AI Fraud Analytics Assistant](#7-ai-fraud-analytics-assistant)
+- [8. Repository Structure](#8-repository-structure)
+- [9. Local Development Setup](#9-local-development-setup)
+- [10. Testing and Verification](#10-testing-and-verification)
+- [11. Project Status](#11-project-status)
+- [12. Known Limitations and Future Improvements](#12-known-limitations-and-future-improvements)
+- [13. Design and Engineering Principles](#13-design-and-engineering-principles)
+- [14. Disclaimer](#14-disclaimer)
+
+## Solution at a Glance
+
+```mermaid
+flowchart TD
+    A[Python Transaction Generator] --> B[Azure Event Hubs]
+    B --> C[Python Fraud Detection]
+    B --> D[Raw Archival - ADLS Gen2]
+    C --> E[Processed Data - ADLS Gen2]
+    E --> F[PySpark Processing]
+    D --> F
+    F --> G[Delta Lake - Bronze / Silver / Gold]
+    G --> H[Gold Analytics]
+    H --> I[Power BI Dashboards]
+    H --> J[Gold Data Access]
+    K[Project Documentation and Source Code] --> L[Hybrid RAG Retrieval]
+    J --> M[Question Router]
+    L --> M
+    M --> N[Qwen 2.5 3B - Ollama]
+    N --> O[Streamlit AI Assistant]
 ## 1. Project Overview
 
 This project simulates a banking transaction environment and builds an event-driven data platform to identify potentially suspicious transactions in near real time.
