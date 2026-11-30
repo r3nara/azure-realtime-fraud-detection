@@ -336,7 +336,11 @@ These datasets are currently small test datasets. Dashboard results demonstrate 
 
 ## 7. AI Fraud Analytics Assistant
 
+### Application Preview
+![AI Fraud Analytics Assistant](docs/images/ai-fraud-assistant.webp)
+
 The project includes a locally running AI Fraud Analytics Assistant that answers questions using both project knowledge and Gold analytical data.
+
 
 ### Architecture and capabilities
 
