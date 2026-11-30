@@ -80,8 +80,18 @@ Thumbs.db
 .venv-linux/
 
 # Generated project data and Delta tables
-data/
+data/*
+
+# Include only the Gold CSV exports required by the AI assistant
+!data/output/
+data/output/*
+!data/output/powerbi/
+data/output/powerbi/*
+!data/output/powerbi/*.csv
 
 # Downloaded sample files
 bronze-sample.json
 sample_fraud_result.json
+
+# RAG virtual environment
+.venv-rag/

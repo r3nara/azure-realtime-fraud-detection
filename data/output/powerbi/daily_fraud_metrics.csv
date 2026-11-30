@@ -1,0 +1,4 @@
+scoring_date,scored_transaction_count,average_risk_score,maximum_risk_score,low_risk_count,medium_risk_count,high_risk_count,flagged_transaction_count,flagged_transaction_rate,gold_processed_at
+2026-11-23,103,1.4077669902912622,55,99,4,0,4,0.038834951456310676,2026-11-28T13:37:24.963Z
+2026-11-26,12,8.333333333333334,30,10,2,0,2,0.16666666666666666,2026-11-28T13:37:24.963Z
+2026-11-27,52,10.865384615384615,45,51,1,0,1,0.019230769230769232,2026-11-28T13:37:24.963Z

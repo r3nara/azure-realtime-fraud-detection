@@ -1,0 +1,2 @@
+merchant,transaction_count,total_transaction_amount,average_transaction_amount,maximum_transaction_amount,successful_transactions,failed_transactions,gold_processed_at
+Bronze Archive Test Merchant,10,45000.0,4500.0,7500.0,10,0,2026-11-28T13:37:11.886Z

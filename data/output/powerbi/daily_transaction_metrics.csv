@@ -1,0 +1,2 @@
+transaction_date,currency,transaction_count,total_transaction_amount,average_transaction_amount,successful_transactions,failed_transactions,gold_processed_at
+2026-11-27,INR,10,45000.0,4500.0,10,0,2026-11-28T13:37:16.143Z

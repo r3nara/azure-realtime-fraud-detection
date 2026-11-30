@@ -1,4 +1,6 @@
-# Intelligent Real-Time Fraud Detection & AI Analytics Platform
+# Intelligent Real-Time Fraud Detection Platform with AI-Powered Analytics Assistant
+
+**Real-time fraud detection, streaming analytics, and Retrieval-Augmented Generation (RAG) for intelligent fraud investigation.**
 
 An end-to-end data engineering portfolio project demonstrating real-time financial transaction ingestion, event-driven processing, fraud detection, distributed analytics, and business intelligence using Microsoft Azure and modern data engineering technologies.
 
@@ -18,7 +20,7 @@ The platform combines:
 - Data quality validation and quarantine
 - Gold-layer analytical datasets
 - Power BI dashboards
-- Planned Retrieval-Augmented Generation (RAG) analytics assistant
+- AI-powered fraud analytics assistant using Retrieval-Augmented Generation (RAG)
 
 The project focuses on practical data engineering concepts, including partition-aware streaming, checkpoint recovery, idempotency, data quality, distributed processing, analytical modelling, and cloud cost management.
 
@@ -27,54 +29,61 @@ The project focuses on practical data engineering concepts, including partition-
 ### Implemented architecture
 
 ```text
-                Synthetic Transaction Generator
-                            |
-                            v
-                     Azure Event Hubs
-                    (4 Partitions)
-                            |
-              +-------------+-------------+
-              |                           |
-              v                           v
-      Fraud Detection Consumer      Raw Archive Consumer
-      cg-fraud-detection             cg-raw-archive
-              |                           |
-              v                           v
-      Fraud Rule Processing        ADLS Gen2 Raw Layer
-              |                           |
-              v                           |
-      Fraud Results and State              |
-      in ADLS Gen2                         |
-              |                           |
-              +-------------+-------------+
-                            |
-                            v
-                    PySpark Processing
-                            |
-                            v
-                       Delta Lake
-                            |
-              +-------------+-------------+
-              |             |             |
-              v             v             v
-            Bronze        Silver        Gold
-              |             |             |
-              |             |             v
-              |             |       Gold Analytics
-              |             |             |
-              |             |             v
-              |             |       CSV Export
-              |             |             |
-              |             |             v
-              |             |       Power BI
-              |             |       Dashboards
-              |
-              +------ Quarantine
-                            
-                  Future Extension
-                         |
-                         v
-                    RAG Assistant
+Synthetic Transaction Generator
+             |
+             v
+       Azure Event Hubs
+        (4 partitions)
+             |
+      +------+------+
+      |             |
+      v             v
+Fraud Detection  Raw Archive
+  Consumer       Consumer
+      |             |
+      v             v
+Fraud Rules     ADLS Gen2 Raw
+      |             |
+      +------+------+
+             |
+             v
+       PySpark Processing
+             |
+             v
+          Delta Lake
+       Bronze / Silver / Gold
+             |
+       +-----+------+
+       |            |
+       v            v
+   Gold CSV      Power BI
+    Exports      Dashboards
+       |
+       +-------------------------------+
+                                       |
+Project Documentation + Python Source |
+       |                               |
+       v                               v
+ Markdown/Python ingestion       Gold CSV access
+       |                               |
+       v                               |
+ Sentence Transformer embeddings      |
+       |                               |
+       v                               |
+ FAISS + BM25 hybrid retrieval         |
+       |                               |
+       +---------------+---------------+
+                       |
+                       v
+                 Question Router
+             KNOWLEDGE / DATA / COMBINED
+                       |
+                       v
+                 Qwen 2.5 3B
+                    Ollama
+                       |
+                       v
+              Streamlit Chat UI
 ```
 
 ### Azure infrastructure
@@ -112,7 +121,13 @@ Azure resource names are provided for project documentation. They are not creden
 | Data export | PySpark CSV |
 | Visualization | Microsoft Power BI Desktop |
 | Version control | Git and GitHub |
-| AI extension | Generative AI and RAG (planned) |
+| Embeddings | Sentence Transformers (`all-MiniLM-L6-v2`) |
+| Vector search | FAISS (`IndexFlatIP`) |
+| Keyword search | BM25 (`rank-bm25`) |
+| Hybrid ranking | Reciprocal Rank Fusion (RRF) |
+| Local LLM inference | Ollama with Qwen 2.5 3B |
+| AI application | Streamlit |
+| AI evaluation | Custom 10-question functional benchmark |
 
 ## 4. Implemented Capabilities
 
@@ -319,7 +334,80 @@ The fraud dataset contains 167 scored transactions across three scoring dates.
 
 These datasets are currently small test datasets. Dashboard results demonstrate the analytical architecture and reporting capabilities, but are not representative of production banking activity.
 
-## 7. Repository Structure
+## 7. AI Fraud Analytics Assistant
+
+The project includes a locally running AI Fraud Analytics Assistant that answers questions using both project knowledge and Gold analytical data.
+
+### Architecture and capabilities
+
+- **Document ingestion:** Processes project Markdown documentation and selected Python source files into searchable chunks.
+- **Embedding generation:** Uses `sentence-transformers/all-MiniLM-L6-v2` to create 384-dimensional embeddings.
+- **Vector retrieval:** Stores normalized embeddings in a FAISS `IndexFlatIP` index.
+- **Keyword retrieval:** Uses BM25 to find exact terms, identifiers and technical references.
+- **Hybrid retrieval:** Combines dense and keyword rankings using Reciprocal Rank Fusion (RRF).
+- **LLM generation:** Uses the local `qwen2.5:3b` model through Ollama.
+- **Analytical access:** Reads local CSV exports of the Gold datasets through a Python data-access layer.
+- **Question routing:** Routes questions to KNOWLEDGE, DATA or COMBINED processing.
+- **User interface:** Provides an interactive Streamlit chat application with source-reference details.
+
+### Question types
+
+| Route | Purpose | Example |
+|---|---|---|
+| KNOWLEDGE | Retrieves explanations from project documentation and source code | Explain F03_LOCATION_CHANGE |
+| DATA | Answers analytical questions using Gold CSV data | How many transactions were flagged? |
+| COMBINED | Combines Gold metrics with documentation/code explanations | Which fraud rule triggered most frequently, and explain how it works? |
+
+### Gold data integration
+
+The assistant currently uses the six CSV exports under `data/output/powerbi/`. It does not start Spark or query Azure services for each question. This keeps local question answering lightweight and avoids additional Azure consumption.
+
+The implemented data-access functions currently support:
+- High-risk customer counts.
+- Fraud overview metrics, including scored and flagged transactions.
+- Fraud rule trigger distribution.
+
+### Running the AI assistant
+
+The RAG environment was developed and tested in Ubuntu WSL using Python 3.12.
+
+1. Start Ollama on Windows and ensure the `qwen2.5:3b` model is available.
+2. In Ubuntu WSL, navigate to the repository and activate the RAG environment:
+
+```bash
+cd /mnt/d/DataEnggProject/azure-realtime-fraud-detection
+source .venv-rag/bin/activate
+```
+
+3. Start the Streamlit application:
+
+```bash
+streamlit run app.py
+```
+
+4. Open `http://localhost:8501` in a browser.
+
+The Ollama service must remain running and reachable from WSL. The application uses local model inference; it does not require a paid Azure OpenAI deployment.
+
+### AI evaluation
+
+An initial functional benchmark of ten questions was executed across knowledge, data, combined and unsupported-question scenarios.
+
+| Evaluation metric | Result |
+|---|---:|
+| Questions evaluated | 10 |
+| Passed implemented checks | 10 |
+| Review required | 0 |
+| Errors | 0 |
+| Pass rate | 100% |
+| Average response time | 11.95 seconds |
+| Total execution time | 119.47 seconds |
+
+The evaluation report is available at `docs/ai/evaluation-results.md`.
+
+**Evaluation qualification:** This is an initial keyword-based functional benchmark. It checks routing, expected answer facts, source-reference presence and abstention phrases. It does not fully measure semantic correctness or independently verify that every citation supports every claim. The results are a baseline, not a guarantee of production accuracy.
+
+## 8. Repository Structure
 
 ```text
 azure-realtime-fraud-detection/
@@ -333,7 +421,22 @@ azure-realtime-fraud-detection/
 │   └── raw_archiver/
 │
 ├── scripts/
-│   └── publish_bronze_test_events.py
+│   ├── publish_bronze_test_events.py
+│   ├── rag_document_ingestion.py
+│   ├── rag_build_vector_index.py
+│   ├── rag_search.py
+│   ├── rag_hybrid_search.py
+│   ├── rag_answer.py
+│   ├── gold_data_access.py
+│   └── question_router.py
+
+├── app.py
+
+├── data/
+│   ├── rag/                  # Local generated RAG index artefacts
+│   └── output/
+│       ├── gold/             # Generated Gold Delta datasets
+│       └── powerbi/          # Gold CSV exports used by the assistant
 │
 ├── spark/
 │   ├── 01_dataframe_basics.py
@@ -353,11 +456,14 @@ azure-realtime-fraud-detection/
 │
 ├── tests/
 │   ├── unit/
-│   └── integration/
+│   ├── integration/
+│   └── evaluate_rag_assistant.py
 │
 ├── docs/
 │   ├── architecture/
-│   └── design-decisions/
+│   ├── design-decisions/
+│   └── ai/
+│       └── evaluation-results.md
 │
 ├── data/
 │   └── output/
@@ -380,7 +486,7 @@ azure-realtime-fraud-detection/
 
 Generated data directories are excluded from Git where configured in `.gitignore`. The repository contains the implementation scripts and documentation rather than generated datasets.
 
-## 8. Local Development Setup
+## 9. Local Development Setup
 
 ### Prerequisites
 
@@ -394,6 +500,8 @@ Generated data directories are excluded from Git where configured in `.gitignore
 - Java 11 for the tested local Spark environment
 - Ubuntu WSL environment for the tested PySpark and Delta Lake setup
 - Power BI Desktop for dashboard development
+- Ollama with the `qwen2.5:3b` model for the local AI assistant
+- Separate Ubuntu WSL Python environment for RAG and Streamlit dependencies
 
 ### 1. Clone the repository
 
@@ -485,7 +593,21 @@ Import the six exported CSV datasets into Power BI Desktop.
 
 **Note:** Azure resource configuration, permissions, local dependencies and authentication must be configured for your own environment. Never commit credentials, access keys or private environment files.
 
-## 9. Testing and Verification
+### 10. Run the local AI assistant
+
+The AI assistant uses a separate WSL virtual environment so it does not interfere with the Windows Python environment used for Azure and other tooling.
+
+```bash
+cd /mnt/d/DataEnggProject/azure-realtime-fraud-detection
+source .venv-rag/bin/activate
+streamlit run app.py
+```
+
+Keep the Ollama service running on Windows. Configure WSL connectivity as described in the project environment notes if Ollama is not reachable from the Streamlit process.
+
+The RAG index and Gold CSV exports must be present locally. The RAG virtual environment and local model files are not committed to Git.
+
+## 10. Testing and Verification
 
 The project includes unit and integration testing for transaction generation, schema validation, Azure connectivity, event publishing, event consumption, checkpointing and processing.
 
@@ -519,7 +641,7 @@ Additional processing verification includes:
 
 These are verified results from the current project test datasets, not production performance benchmarks.
 
-## 10. Project Status
+## 11. Project Status
 
 | Component | Status |
 |---|---|
@@ -540,10 +662,16 @@ These are verified results from the current project test datasets, not productio
 | Gold analytics | Implemented and verified |
 | Power BI CSV export | Implemented and verified |
 | Power BI dashboards | Completed |
-| RAG assistant | Planned |
+| RAG document ingestion and indexing | Implemented and tested |
+| Hybrid FAISS + BM25 retrieval | Implemented and tested |
+| Local Qwen 2.5 3B integration | Implemented and tested |
+| Gold analytical data access for AI | Implemented and tested |
+| KNOWLEDGE / DATA / COMBINED routing | Implemented and tested |
+| Streamlit AI assistant | Implemented and tested |
+| Initial AI evaluation benchmark | 10/10 checks passed |
 | CI/CD automation | Planned |
 
-## 11. Known Limitations and Future Improvements
+## 12. Known Limitations and Future Improvements
 
 ### Current limitations
 
@@ -564,12 +692,12 @@ These are verified results from the current project test datasets, not productio
 4. Add merchant-level fraud rates and customer behaviour trends.
 5. Improve incremental file discovery and processing.
 6. Add automated Power BI dataset refresh.
-7. Implement the RAG-based analytics assistant.
+7. Expand the AI evaluation benchmark and add semantic and citation-grounding evaluation.
 8. Add CI/CD workflows and automated quality checks.
 9. Improve observability, alerting and operational monitoring.
 10. Evaluate production-grade state management and distributed processing guarantees.
 
-## 12. Design and Engineering Principles
+## 13. Design and Engineering Principles
 
 The project demonstrates:
 
@@ -588,7 +716,7 @@ The project demonstrates:
 - Cloud cost optimisation.
 - Secure authentication and least-privilege access.
 
-## 13. Disclaimer
+## 14. Disclaimer
 
 This project uses synthetic financial transaction data for educational and portfolio purposes.
 
